@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Пульс помогает понятнее настраивать Windows: выбирайте нужные изменения, проверяйте их и сохраняйте профиль." />
+  <title>Пульс — настройки Windows без лишней сложности</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --panel: #11151e;
+      --panel-2: #151a25;
+      --line: rgba(222, 230, 255, .09);
+      --text: #f3f5fb;
+      --muted: #9aa3b5;
+      --accent: #9cf06a;
+      --accent-2: #c1ff93;
+      --violet: #8d7cff;
+      --radius: 22px;
+      --max: 1160px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      border-bottom: 1px solid rgba(255,255,255,.055);
+      background: rgba(11,13,18,.84); backdrop-filter: blur(18px);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 850; letter-spacing: .13em; }
+    .brand-mark {
+      width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center;
+      color: #0b0d12; background: var(--accent); box-shadow: 0 0 26px rgba(156,240,106,.22);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #b6bdcc; font-size: 13px; }
+    .nav-links a:hover, .footer a:hover { color: var(--accent); }
+    .nav-cta { padding: 10px 16px; border: 1px solid rgba(156,240,106,.4); border-radius: 10px; color: var(--accent); font-size: 13px; font-weight: 700; }
+    .nav-cta:hover { color: #10130d; background: var(--accent); }
+    .menu-button { display: none; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 9px 12px; }
+
+    .hero {
+      position: relative; overflow: hidden; min-height: 660px; display: flex; align-items: center;
+      background:
+        radial-gradient(ellipse at 75% 42%, rgba(108,83,255,.16), transparent 34%),
+        radial-gradient(ellipse at 25% 5%, rgba(156,240,106,.07), transparent 34%),
+        linear-gradient(180deg, #0b0d12, #0c0e14 84%, #0b0d12);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; opacity: .19; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 52px 52px; mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: 44px; padding: 78px 0 96px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    h1 { margin: 19px 0 18px; max-width: 650px; font-size: clamp(42px, 5.2vw, 68px); line-height: 1.04; letter-spacing: -.055em; }
+    h1 span { color: var(--accent); }
+    .hero-copy { max-width: 530px; margin: 0; color: #a7afc0; font-size: 17px; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+    .button { min-height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 19px; border-radius: 12px; font-size: 14px; font-weight: 800; transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--accent); color: #11150d; box-shadow: 0 8px 26px rgba(156,240,106,.12); }
+    .button-primary:hover { background: var(--accent-2); }
+    .button-secondary { border: 1px solid var(--line); color: #d7dbea; background: rgba(255,255,255,.025); }
+    .button-secondary:hover { background: rgba(255,255,255,.07); }
+    .button svg { width: 17px; height: 17px; }
+    .hero-note { display: flex; align-items: center; gap: 8px; margin-top: 19px; color: #838c9e; font-size: 12px; }
+    .hero-note svg { width: 15px; color: var(--accent); }
+    .app-stage { position: relative; min-height: 430px; display: grid; place-items: center; }
+    .orb { position: absolute; width: 310px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(133,113,255,.22), rgba(91,70,201,.09) 40%, transparent 68%); filter: blur(8px); }
+    .app-window {
+      position: relative; width: min(100%, 495px); padding: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(29,34,48,.98), rgba(17,21,30,.97)); box-shadow: 0 30px 90px rgba(0,0,0,.5), 0 0 60px rgba(125,104,255,.13);
+      transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
+    }
+    .window-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 6px 13px; color: #929bad; font-size: 10px; }
+    .window-brand { display: flex; align-items: center; gap: 8px; color: #eef1fa; font-weight: 800; letter-spacing: .05em; }
+    .mini-mark { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 6px; background: var(--accent); color: #11150d; font-size: 11px; }
+    .window-body { display: grid; grid-template-columns: 115px 1fr; min-height: 300px; border-radius: 12px; overflow: hidden; background: #0d1017; }
+    .sidebar { padding: 17px 9px; border-right: 1px solid rgba(255,255,255,.05); background: #10141d; }
+    .side-label { margin: 0 7px 10px; color: #667084; font-size: 8px; text-transform: uppercase; letter-spacing: .12em; }
+    .side-item { padding: 8px 9px; margin-bottom: 4px; border-radius: 7px; color: #8992a4; font-size: 9px; }
+    .side-item.active { color: #e8f4df; background: rgba(156,240,106,.11); }
+    .side-item.active::before { content: "●"; margin-right: 7px; color: var(--accent); font-size: 7px; }
+    .dash { padding: 19px 18px 16px; }
+    .dash-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .dash h3 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .dash-sub { margin: 5px 0 0; color: #778194; font-size: 9px; }
+    .safe-pill { white-space: nowrap; padding: 5px 7px; border-radius: 6px; background: rgba(156,240,106,.1); color: var(--accent); font-size: 8px; }
+    .progress-card { display: flex; align-items: center; gap: 13px; margin: 17px 0 13px; padding: 12px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(255,255,255,.025); }
+    .progress-ring { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) 0 73%, #28303b 73% 100%); }
+    .progress-ring::after { content: ""; width: 38px; height: 38px; border-radius: 50%; background: #121721; }
+    .progress-info strong { display: block; font-size: 10px; }
+    .progress-info span { display: block; margin-top: 3px; color: #7d8798; font-size: 8px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; margin-top: 6px; border: 1px solid rgba(255,255,255,.055); border-radius: 8px; background: rgba(255,255,255,.018); }
+    .setting-title { color: #d9deea; font-size: 9px; }
+    .setting-meta { display: block; margin-top: 2px; color: #788294; font-size: 7px; }
+    .check { width: 23px; height: 13px; display: flex; justify-content: flex-end; align-items: center; padding: 2px; border-radius: 20px; background: var(--accent); }
+    .check::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #172010; }
+    .dash-button { width: 100%; margin-top: 12px; padding: 9px; border: 0; border-radius: 7px; color: #11150d; background: var(--accent); font-size: 9px; font-weight: 800; }
+    .float-tag { position: absolute; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(20,24,34,.9); box-shadow: 0 12px 30px rgba(0,0,0,.25); color: #dfe4f1; font-size: 10px; }
+    .float-tag svg { width: 15px; height: 15px; color: var(--accent); }
+    .float-one { top: 39px; right: -5px; }
+    .float-two { bottom: 40px; left: -9px; }
+    .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.014); }
+    .strip-inner { min-height: 74px; display: flex; align-items: center; justify-content: center; gap: 38px; flex-wrap: wrap; color: #a5adbd; font-size: 12px; }
+    .strip-item { display: flex; align-items: center; gap: 9px; }
+    .strip-item svg { width: 17px; height: 17px; color: var(--accent); }
+    section.content { padding: 104px 0; }
+    .section-head { max-width: 650px; margin: 0 auto 43px; text-align: center; }
+    .kicker { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { margin: 10px 0 12px; font-size: clamp(31px, 4vw, 45px); line-height: 1.12; letter-spacing: -.045em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 15px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step-card, .feature-card { position: relative; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+    .step-number { display: grid; place-items: center; width: 37px; height: 37px; margin-bottom: 24px; border-radius: 11px; color: var(--accent); background: rgba(156,240,106,.11); font-size: 12px; font-weight: 850; }
+    .step-card h3, .feature-card h3 { margin: 0 0 9px; font-size: 17px; letter-spacing: -.02em; }
+    .step-card p, .feature-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .step-arrow { position: absolute; top: 35px; right: 24px; color: #566071; font-size: 19px; }
+    .features-section { padding-top: 20px !important; }
+    .feature-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 22px; align-items: stretch; }
+    .feature-intro { padding: 34px 30px; border-radius: var(--radius); background: linear-gradient(145deg, rgba(141,124,255,.16), rgba(141,124,255,.045)); border: 1px solid rgba(141,124,255,.18); }
+    .feature-intro .kicker { color: #b3a8ff; }
+    .feature-intro h2 { max-width: 420px; }
+    .feature-intro p { max-width: 410px; color: #a9aec0; }
+    .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feature-card { min-height: 158px; padding: 20px; border-radius: 17px; }
+    .feature-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 16px; border: 1px solid rgba(156,240,106,.18); border-radius: 10px; background: rgba(156,240,106,.07); color: var(--accent); }
+    .feature-icon svg { width: 17px; height: 17px; }
+    .feature-card h3 { font-size: 14px; }
+    .feature-card p { font-size: 11px; }
+    .trust-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: 30px; border: 1px solid rgba(156,240,106,.18); border-radius: var(--radius); background: linear-gradient(110deg, rgba(156,240,106,.075), rgba(156,240,106,.015)); }
+    .trust-panel h2 { margin: 0 0 8px; font-size: 25px; }
+    .trust-panel p { margin: 0; max-width: 700px; color: #a6afbd; font-size: 13px; }
+    .trust-icon { width: 55px; height: 55px; display: grid; place-items: center; border-radius: 17px; color: var(--accent); background: rgba(156,240,106,.1); }
+    .trust-icon svg { width: 28px; height: 28px; }
+    .faq { display: grid; grid-template-columns: .7fr 1.3fr; align-items: start; gap: 60px; }
+    .faq-intro h2 { font-size: 38px; }
+    .faq-intro p { color: var(--muted); font-size: 14px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary { position: relative; padding: 19px 34px 19px 0; list-style: none; cursor: pointer; color: #e8ebf3; font-size: 14px; font-weight: 700; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; right: 2px; top: 15px; color: var(--accent); font-size: 22px; font-weight: 400; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 0; padding: 0 25px 19px 0; color: var(--muted); font-size: 13px; }
+    .download-block { padding: 0 0 100px; }
+    .download-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 42px; border: 1px solid rgba(156,240,106,.2); border-radius: 26px; background: radial-gradient(ellipse at 90% 50%, rgba(141,124,255,.13), transparent 33%), linear-gradient(110deg, #131920, #10131b); }
+    .download-card::after { content: ""; position: absolute; width: 260px; height: 260px; right: 14%; top: -190px; border: 1px solid rgba(156,240,106,.12); border-radius: 50%; box-shadow: 0 0 0 26px rgba(156,240,106,.018), 0 0 0 52px rgba(156,240,106,.015); }
+    .download-card h2 { margin: 0 0 8px; font-size: 30px; }
+    .download-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .download-action { position: relative; z-index: 1; flex: 0 0 auto; }
+    .download-hint { display: block; margin-top: 8px; text-align: center; color: #7c8698; font-size: 10px; }
+    .footer { border-top: 1px solid var(--line); }
+    .footer-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #778194; font-size: 11px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer .brand { color: #e8ebf3; font-size: 12px; }
+    .footer .brand-mark { width: 24px; height: 24px; border-radius: 8px; }
+    .footer .brand-mark svg { width: 13px; height: 13px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; width: min(440px, calc(100% - 30px)); padding: 14px 17px; border: 1px solid rgba(156,240,106,.25); border-radius: 13px; color: #e7ebf3; background: #171d26; box-shadow: 0 18px 50px rgba(0,0,0,.45); font-size: 13px; opacity: 0; transform: translate(-50%, 15px); pointer-events: none; transition: .25s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 20px; padding: 68px 0 55px; }
+      .hero-copy { max-width: 620px; }
+      .app-stage { min-height: 390px; }
+      .app-window { transform: none; }
+      .float-one { right: 5px; }
+      .float-two { left: 5px; }
+      .feature-layout { grid-template-columns: 1fr; }
+      .faq { grid-template-columns: 1fr; gap: 25px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 32px, var(--max)); }
+      .nav { min-height: 64px; }
+      .menu-button { display: inline-flex; }
+      .nav-links { display: none; position: absolute; top: 63px; left: 0; right: 0; padding: 14px 18px 18px; flex-direction: column; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line); background: #0e1118; }
+      .nav-links.open { display: flex; }
+      .nav-links a:not(.nav-cta) { padding: 12px 4px; }
+      .nav-cta { margin-top: 7px; text-align: center; }
+      .hero { min-height: auto; }
+      .hero-grid { padding: 62px 0 42px; }
+      h1 { font-size: clamp(39px, 12vw, 57px); }
+      .hero-copy { font-size: 15px; }
+      .hero-actions { align-items: stretch; flex-direction: column; }
+      .button { width: 100%; }
+      .app-stage { min-height: 315px; margin: 4px -4px 0; }
+      .app-window { padding: 8px; }
+      .window-body { grid-template-columns: 83px 1fr; min-height: 260px; }
+      .sidebar { padding: 13px 5px; }
+      .side-item { padding: 7px 5px; font-size: 8px; }
+      .dash { padding: 14px 10px 11px; }
+      .dash h3 { font-size: 14px; }
+      .safe-pill { font-size: 7px; }
+      .float-tag { font-size: 8px; padding: 7px 9px; }
+      .float-one { top: 2px; right: 0; }
+      .float-two { bottom: 1px; left: 0; }
+      .strip-inner { gap: 13px 20px; justify-content: flex-start; padding: 16px 0; font-size: 10px; }
+      section.content { padding: 74px 0; }
+      .section-head { margin-bottom: 28px; text-align: left; }
+      .steps { grid-template-columns: 1fr; }
+      .step-card { padding: 21px; }
+      .step-number { margin-bottom: 16px; }
+      .step-arrow { display: none; }
+      .feature-intro { padding: 25px 22px; }
+      .feature-list { grid-template-columns: 1fr; }
+      .feature-card { min-height: 0; }
+      .trust-panel { grid-template-columns: 1fr; padding: 24px; }
+      .trust-icon { display: none; }
+      .faq-intro h2 { font-size: 33px; }
+      .download-block { padding-bottom: 70px; }
+      .download-card { align-items: stretch; flex-direction: column; padding: 27px 22px; }
+      .download-card h2 { font-size: 25px; }
+      .download-action { width: 100%; }
+      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 21px 0; }
+      .footer-links { flex-wrap: wrap; gap: 12px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Пульс — на главную">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h4l2.2-6 3.6 11 2.2-5H20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        ПУЛЬС
+      </a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-nav">Меню</button>
+      <nav class="nav-links" id="main-nav" aria-label="Главная навигация">
+        <a href="#steps">Как это работает</a>
+        <a href="#features">Возможности</a>
+        <a href="#faq">Вопросы</a>
+        <a class="nav-cta" href="#download">Скачать</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Настройки Windows понятным языком</div>
+          <h1>Ваш компьютер.<br><span>Ваши правила.</span></h1>
+          <p class="hero-copy">Соберите удобный профиль настроек, разберитесь в каждом изменении и применяйте только то, что вам подходит.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#download">Скачать приложение
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="button button-secondary" href="#steps">Посмотреть, как работает</a>
+          </div>
+          <div class="hero-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Сначала проверяете изменения — потом применяете</div>
+        </div>
+        <div class="app-stage" aria-label="Пример интерфейса приложения">
+          <div class="orb" aria-hidden="true"></div>
+          <div class="app-window">
+            <div class="window-bar"><span class="window-brand"><span class="mini-mark">⌁</span> ПУЛЬС</span><span>Настройки системы　—　□　×</span></div>
+            <div class="window-body">
+              <aside class="sidebar" aria-hidden="true">
+                <p class="side-label">Разделы</p>
+                <div class="side-item active">Обзор</div>
+                <div class="side-item">Система</div>
+                <div class="side-item">Игры</div>
+                <div class="side-item">Профили</div>
+                <div class="side-item">Справка</div>
+              </aside>
+              <div class="dash">
+                <div class="dash-head"><div><h3>Быстрая настройка</h3><p class="dash-sub">Выберите понятный набор изменений</p></div><span class="safe-pill">● Проверка</span></div>
+                <div class="progress-card"><div class="progress-ring" aria-hidden="true"></div><div class="progress-info"><strong>Ваш план почти готов</strong><span>4 рекомендации · около 2 минут</span></div></div>
+                <div class="setting-row"><div><span class="setting-title">Фоновые приложения</span><span class="setting-meta">Можно изменить позже</span></div><span class="check" aria-hidden="true"></span></div>
+                <div class="setting-row"><div><span class="setting-title">Игровой режим</span><span class="setting-meta">Подходит для игр</span></div><span class="check" aria-hidden="true"></span></div>
+                <div class="setting-row"><div><span class="setting-title">Автозапуск</span><span class="setting-meta">Покажем, что изменится</span></div><span class="check" aria-hidden="true"></span></div>
+                <button class="dash-button" type="button" data-notice="В приложении этот шаг покажет список изменений перед применением.">Проверить изменения →</button>
+              </div>
+            </div>
+          </div>
+          <div class="float-tag float-one"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Ничего не меняется без вас</div>
+          <div class="float-tag float-two"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v4l3 2m6-2a9 9 0 1 1-3-6.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Можно сохранить профиль</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="strip" aria-label="Совместимость и принципы">
+      <div class="wrap strip-inner">
+        <span class="strip-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Windows 10 и 11</span>
+        <span class="strip-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Понятные шаги</span>
+        <span class="strip-item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Настройки под контролем</span>
+      </div>
+    </div>
+
+    <section class="content" id="steps">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="kicker">Начать просто</div>
+          <h2>Три шага — и всё понятно</h2>
+          <p>Не нужно разбираться во всех параметрах Windows. Приложение проведёт по процессу и объяснит, что будет дальше.</p>
+        </div>
+        <div class="steps">
+          <article class="step-card"><span class="step-number">01</span><span class="step-arrow" aria-hidden="true">↗</span><h3>Выберите цель</h3><p>Например, уменьшить лишнюю фоновую активность или подготовить компьютер к игре.</p></article>
+          <article class="step-card"><span class="step-number">02</span><span class="step-arrow" aria-hidden="true">↗</span><h3>Проверьте список</h3><p>Посмотрите каждую рекомендацию и снимите отметку с того, что менять не хотите.</p></article>
+          <article class="step-card"><span class="step-number">03</span><h3>Сохраните профиль</h3><p>Примените выбранные настройки и сохраните набор, чтобы быстро вернуться к нему.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content features-section" id="features">
+      <div class="wrap feature-layout">
+        <div class="feature-intro">
+          <div class="kicker">Всё по делу</div>
+          <h2>Меньше сложных меню. Больше ясности.</h2>
+          <p>Основные действия собраны в одном месте, а рядом с настройками есть короткое объяснение и подсказка о последствиях.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature-card"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><h3>Простой режим</h3><p>Готовый стартовый набор без десятков непонятных переключателей.</p></article>
+          <article class="feature-card"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Объяснение рядом</h3><p>Коротко рассказываем, что делает настройка и когда она нужна.</p></article>
+          <article class="feature-card"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" stroke="currentColor" stroke-width="1.7"/></svg></span><h3>Сохранённые профили</h3><p>Храните удобные наборы настроек для разных задач.</p></article>
+          <article class="feature-card"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Контроль перед запуском</h3><p>Сначала просматриваете будущие изменения, потом подтверждаете их.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" style="padding-top:12px;padding-bottom:90px">
+      <div class="wrap trust-panel">
+        <div><h2>Настройка должна быть обратимой и понятной</h2><p>Перед системными изменениями прочитайте подсказки приложения и создайте точку восстановления Windows. Доступность отмены зависит от конкретного действия.</p></div>
+        <div class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12h7M12 8.5v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+      </div>
+    </section>
+
+    <section class="content" id="faq">
+      <div class="wrap faq">
+        <div class="faq-intro"><div class="kicker">Коротко отвечаем</div><h2>Частые вопросы</h2><p>Нужна инструкция или помощь с конкретной настройкой? Добавим сюда ссылку на вашу базу знаний или поддержку.</p></div>
+        <div class="faq-list">
+          <details open><summary>Приложение гарантирует рост FPS?</summary><p>Нет, результат зависит от компьютера, драйверов, игры и текущих настроек. Сравнивайте показатели до и после в одинаковых условиях.</p></details>
+          <details><summary>Можно ли понять, что изменится?</summary><p>Да. Перед применением пользователь должен видеть список выбранных изменений и краткое объяснение каждого пункта.</p></details>
+          <details><summary>Что сделать перед первой настройкой?</summary><p>Прочитайте предупреждения и создайте точку восстановления Windows. Так будет проще вернуться к прежнему состоянию системы.</p></details>
+          <details><summary>Для каких систем подходит приложение?</summary><p>Макет рассчитан на Windows 10 и 11. Уточните совместимость в описании вашей сборки приложения перед установкой.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-block" id="download">
+      <div class="wrap download-card">
+        <div><h2>Готовы попробовать?</h2><p>Скачайте приложение и начните с простого режима.</p></div>
+        <div class="download-action"><a class="button button-primary" href="#download" data-notice="Добавьте сюда ссылку на установщик — сейчас её нет в проекте.">Скачать для Windows <span aria-hidden="true">↓</span></a><span class="download-hint">Ссылка на установщик подключается отдельно</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13h4l2.2-6 3.6 11 2.2-5H20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> ПУЛЬС</a>
+      <span>© 2026 Пульс. Временное название.</span>
+      <div class="footer-links"><a href="#faq">Помощь</a><a href="#download">Скачать</a></div>
+    </div>
+  </footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const menuButton = document.querySelector('.menu-button');
+    const nav = document.querySelector('.nav-links');
+    menuButton.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+    });
+    nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
+    }));
+    const toast = document.querySelector('.toast');
+    let toastTimer;
+    document.querySelectorAll('[data-notice]').forEach((control) => control.addEventListener('click', (event) => {
+      event.preventDefault();
+      toast.textContent = control.dataset.notice;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+    }));
+  </script>
+</body>
+</html>
